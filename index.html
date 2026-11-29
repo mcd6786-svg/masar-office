@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0e1218" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="مكتب المسار" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+  <title>مكتب المسار</title>
+  <style>
+    :root {
+      --bg: #0e1218;
+      --bg-elev: #141b24;
+      --card: #1b2330;
+      --line: rgba(232, 212, 163, 0.16);
+      --line-strong: rgba(232, 212, 163, 0.32);
+      --gold: #d4b15a;
+      --gold-soft: #f0d78c;
+      --ink: #f4efe6;
+      --muted: #9aa3b2;
+      --emerald: #3dcf9a;
+      --rose: #e07a6a;
+      --sky: #7eb6e8;
+      --dim: #6b7380;
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      --radius: 18px;
+      --font: "SF Arabic", "Segoe UI", "Tahoma", "Arial", "Noto Naskh Arabic", "Noto Sans Arabic", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      color: var(--ink);
+      min-height: 100vh;
+      background:
+        radial-gradient(1200px 700px at 85% -15%, rgba(212, 177, 90, 0.1), transparent 55%),
+        radial-gradient(900px 600px at -10% 110%, rgba(61, 207, 154, 0.07), transparent 50%),
+        var(--bg);
+    }
+    a { color: var(--gold-soft); text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; }
+    .wrap { width: min(1500px, calc(100% - 32px)); margin: 0 auto; padding: 20px 0 48px; }
+    header.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .mark {
+      width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center;
+      background: linear-gradient(160deg, #3a3120, #1a2118); border: 1px solid var(--line-strong);
+    }
+    .brand h1 { margin: 0; font-size: 1.45rem; font-weight: 700; }
+    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem; }
+    nav.links { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    nav.links a, .ghost, .gold-btn, .primary, .tiny {
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 12px; padding: 9px 14px; border: 1px solid var(--line);
+      background: var(--card); color: var(--ink); cursor: pointer; font-size: 0.92rem;
+    }
+    .ghost:hover, .tiny:hover { border-color: var(--gold); }
+    .ghost.ok { border-color: rgba(61,207,154,0.45); color: var(--emerald); }
+    .tiny { padding: 4px 8px; font-size: 0.75rem; border-radius: 8px; background: var(--bg-elev); }
+    .tiny.danger { color: var(--rose); border-color: rgba(224,122,106,0.4); }
+    .pipeline-wrap, .panel, .log-panel, .strip {
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), transparent 42%), var(--card);
+      border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+    }
+    .strip { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; padding: 12px 16px; margin-bottom: 14px; }
+    .counters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .count-card {
+      min-width: 116px; background: var(--bg-elev); border: 1px solid var(--line);
+      border-radius: 12px; padding: 8px 12px;
+    }
+    .count-card b { display: block; font-size: 1.35rem; color: var(--gold-soft); }
+    .count-card span { color: var(--muted); font-size: 0.78rem; }
+    .current-job { color: var(--muted); font-size: 0.88rem; line-height: 1.6; max-width: 620px; }
+    .pipeline-wrap { padding: 16px 16px 14px; margin-bottom: 16px; overflow: auto; }
+    .pipeline-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 12px; }
+    .pipeline-head h2 { margin: 0; font-size: 1rem; color: var(--gold-soft); font-weight: 650; }
+    .pipeline-head span { color: var(--muted); font-size: 0.82rem; }
+    .pipeline { display: flex; align-items: stretch; gap: 0; min-width: 980px; }
+    .station {
+      flex: 1 1 0; min-width: 110px; text-align: center; padding: 12px 8px 10px;
+      border-radius: 14px; background: var(--bg-elev); border: 1px solid var(--line);
+      opacity: 0.45; transition: opacity .25s, box-shadow .25s, transform .25s, border-color .25s;
+      position: relative;
+    }
+    .station .name { font-weight: 700; font-size: 0.95rem; }
+    .station .role { color: var(--muted); font-size: 0.75rem; margin-top: 3px; }
+    .station .badge { display: inline-block; margin-top: 8px; font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; background: #2a3140; color: var(--muted); }
+    .station.waiting { opacity: 0.4; }
+    .station.done { opacity: 1; border-color: rgba(61,207,154,0.4); background: linear-gradient(180deg, rgba(61,207,154,0.12), var(--bg-elev)); }
+    .station.done .badge { background: rgba(61,207,154,0.18); color: var(--emerald); }
+    .station.done::after { content: "✓"; position: absolute; top: 6px; left: 8px; color: var(--emerald); font-weight: 700; font-size: 0.85rem; }
+    .station.review, .station.returned, .station.active { opacity: 1; }
+    .station.review { border-color: rgba(126,182,232,0.5); }
+    .station.review .badge { background: rgba(126,182,232,0.16); color: var(--sky); }
+    .station.returned { border-color: rgba(224,122,106,0.5); }
+    .station.returned .badge { background: rgba(224,122,106,0.16); color: var(--rose); }
+    .station.active { border-color: var(--gold-soft); transform: translateY(-2px); animation: glow 1.6s ease-in-out infinite; }
+    .station.active .badge { background: rgba(212,177,90,0.2); color: var(--gold-soft); }
+    @keyframes glow {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(240,215,140,0.35), 0 0 16px rgba(212,177,90,0.28); }
+      50% { box-shadow: 0 0 0 3px rgba(240,215,140,0.7), 0 0 28px rgba(212,177,90,0.7); }
+    }
+    .gate { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 54px; flex: 0 0 54px; color: var(--dim); font-size: 0.62rem; gap: 4px; opacity: 0.4; }
+    .gate .diamond { width: 14px; height: 14px; transform: rotate(45deg); border: 1px solid var(--gold); background: #2a2416; }
+    .gate.active { opacity: 1; color: var(--gold-soft); animation: glow 1.6s ease-in-out infinite; }
+    .gate.active .diamond { background: var(--gold); }
+    .layout { display: grid; grid-template-columns: 330px minmax(0, 1fr) 310px; gap: 16px; align-items: start; }
+    .panel { padding: 16px; }
+    .panel h2 { margin: 0 0 12px; font-size: 1.05rem; color: var(--gold-soft); border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+    .subhead { margin: 14px 0 8px; font-size: 0.82rem; color: var(--muted); }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin: 10px 0 6px; }
+    input[type="text"], input[type="number"], input[type="date"], select, textarea {
+      width: 100%; background: var(--bg); color: var(--ink); border: 1px solid var(--line);
+      border-radius: 12px; padding: 10px 12px; font-size: 0.95rem; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212,177,90,0.15); }
+    textarea { min-height: 110px; resize: vertical; line-height: 1.7; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .counter { margin-top: 10px; background: var(--bg-elev); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+    .counter .row { display: flex; justify-content: space-between; gap: 8px; font-size: 0.86rem; }
+    .counter .bar { height: 8px; background: #2a3140; border-radius: 99px; overflow: hidden; margin-top: 8px; }
+    .counter .bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--emerald)); border-radius: 99px; transition: width .25s; }
+    .counter.over .bar > i { background: var(--rose); }
+    .drop { margin-top: 12px; border: 1.5px dashed var(--line-strong); border-radius: 14px; padding: 16px; text-align: center; color: var(--muted); background: rgba(14,18,24,0.5); cursor: pointer; }
+    .drop.drag { border-color: var(--gold); background: rgba(212,177,90,0.08); color: var(--gold-soft); }
+    .files { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+    .files li { display: flex; justify-content: space-between; gap: 8px; align-items: center; background: var(--bg-elev); border-radius: 10px; padding: 8px 10px; font-size: 0.85rem; }
+    .files button { background: none; border: 0; color: var(--rose); cursor: pointer; }
+    .primary { width: 100%; margin-top: 16px; background: linear-gradient(180deg, #e0c16d, #b8902e); color: #1a1408; border: 0; font-weight: 800; font-size: 1.05rem; padding: 13px 16px; box-shadow: 0 10px 24px rgba(184,144,46,0.28); }
+    .primary:hover { filter: brightness(1.05); }
+    .add-btn { width: 100%; margin-top: 10px; background: var(--bg-elev); }
+    .hint { margin: 12px 0 0; font-size: 0.84rem; line-height: 1.7; color: var(--muted); background: rgba(240,215,140,0.06); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+    .list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; max-height: 560px; overflow: auto; }
+    .list li { background: var(--bg-elev); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; cursor: pointer; }
+    .list li:hover, .list li.active-item { border-color: var(--gold); }
+    .list .who { font-weight: 700; }
+    .list .meta { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 0.8rem; margin-top: 4px; align-items: center; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .chips span, .chip { font-size: 0.72rem; background: #2a3140; color: var(--ink); border-radius: 999px; padding: 2px 8px; border: 1px solid var(--line); }
+    .chip.x { cursor: pointer; }
+    .empty { color: var(--dim); font-size: 0.85rem; padding: 8px 2px; }
+    .pills { display: flex; gap: 8px; margin: 4px 0 8px; }
+    .pills label {
+      margin: 0; flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink);
+      background: var(--bg-elev); cursor: pointer;
+    }
+    .pills input { accent-color: var(--gold); }
+    .pills label:has(input:checked) { border-color: var(--gold); box-shadow: inset 0 0 0 1px rgba(212,177,90,0.25); }
+    .partner-box { display: grid; gap: 6px; max-height: 160px; overflow: auto; background: var(--bg-elev); border: 1px solid var(--line); border-radius: 12px; padding: 8px; }
+    .partner-box label { margin: 0; color: var(--ink); display: flex; gap: 8px; align-items: center; cursor: pointer; font-size: 0.88rem; }
+    .work-card { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px; margin-top: 8px; }
+    .work-card h4 { margin: 0 0 4px; font-size: 0.92rem; }
+    .work-card p { margin: 0; color: var(--muted); font-size: 0.8rem; line-height: 1.6; }
+    .detail-head { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+    .log-panel { margin-top: 16px; padding: 16px; }
+    .log-panel h2 { margin: 0 0 10px; font-size: 1rem; color: var(--gold-soft); }
+    .log { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 240px; overflow: auto; }
+    .log li { background: var(--bg-elev); border-radius: 10px; padding: 8px 10px; font-size: 0.84rem; border: 1px solid var(--line); }
+    .log time { color: var(--muted); font-size: 0.75rem; display: block; margin-bottom: 2px; }
+    .toast-box { position: fixed; left: 16px; bottom: 16px; display: grid; gap: 8px; z-index: 40; width: min(380px, calc(100% - 32px)); }
+    .toast { background: #222b3a; border: 1px solid var(--gold); color: var(--ink); border-radius: 12px; padding: 12px 14px; box-shadow: var(--shadow); animation: pop .25s ease; }
+    .toast.err { border-color: var(--rose); }
+    .toast.ok { border-color: var(--emerald); }
+    @keyframes pop { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .modal-back { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; place-items: center; z-index: 50; padding: 20px; }
+    .modal-back.show { display: grid; }
+    .modal { width: min(520px, 100%); background: var(--card); border: 1px solid var(--line-strong); border-radius: 18px; padding: 20px; box-shadow: var(--shadow); }
+    .modal h3 { margin: 0 0 8px; }
+    .modal p { color: var(--muted); line-height: 1.7; }
+    .modal .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .hidden { display: none !important; }
+    #col-work { grid-area: work; }
+    #col-students { grid-area: students; }
+    #col-professors { grid-area: professors; }
+    .layout { grid-template-areas: "students work professors"; }
+    body { padding: env(safe-area-inset-top) env(safe-area-inset-left) env(safe-area-inset-bottom) env(safe-area-inset-right); }
+    button, .drop, .list li, .pills label { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    @media (max-width: 1024px) {
+      .wrap { width: min(1500px, calc(100% - 24px)); padding: 16px 0 36px; }
+      .layout {
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas:
+          "work work"
+          "students professors";
+      }
+      .pipeline { min-width: 720px; }
+      nav.links a, .ghost, .gold-btn, .primary, .add-btn, .pills label,
+      .drop, .modal .actions button { min-height: 44px; }
+      .tiny { min-height: 36px; padding: 6px 10px; }
+      input[type="text"], input[type="number"], input[type="date"], select, textarea {
+        font-size: 16px; padding: 12px;
+      }
+      .list li, .files li, .partner-box label { min-height: 44px; }
+      .toast-box { bottom: calc(16px + env(safe-area-inset-bottom)); }
+    }
+    @media (max-width: 767px) {
+      .layout, .row-2 { grid-template-columns: 1fr; }
+      .layout { grid-template-areas: "work" "students" "professors"; }
+      .pipeline { min-width: 640px; }
+      header.top { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <path d="M6 20 L14 5 L22 20" stroke="#f0d78c" stroke-width="1.8" fill="none"/>
+            <circle cx="14" cy="20" r="3.2" fill="#d4b15a"/>
+          </svg>
+        </div>
+        <div>
+          <h1>مكتب المسار</h1>
+          <p>إنتاج أوراق ماجستير إدارة الأعمال — الإدخال والمتابعة في صفحة واحدة</p>
+        </div>
+      </div>
+      <nav class="links">
+        <button type="button" class="ghost" id="btn-export">تصدير الذاكرة</button>
+        <button type="button" class="ghost" id="btn-import">استيراد الذاكرة</button>
+        <input id="import-file" type="file" accept="application/json,.json" hidden />
+        <button type="button" class="ghost" id="btn-link-inbox">ربط مجلد inbox</button>
+      </nav>
+    </header>
+
+    <section class="strip" aria-label="ملخص الأعمال">
+      <div class="counters">
+        <div class="count-card"><b id="count-progress">0</b><span>قيد التنفيذ</span></div>
+        <div class="count-card"><b id="count-done">0</b><span>منجز</span></div>
+        <div class="count-card"><b id="count-students">0</b><span>الطلاب</span></div>
+      </div>
+      <div class="current-job" id="current-job">لا يوجد عمل جارٍ حالياً.</div>
+    </section>
+
+    <section class="pipeline-wrap" aria-label="مسار الفريق">
+      <div class="pipeline-head">
+        <h2>فريق المكتب</h2>
+        <span id="pipeline-caption">جميع المحطات في الانتظار</span>
+      </div>
+      <div class="pipeline" id="pipeline"></div>
+    </section>
+
+    <main class="layout">
+      <aside class="panel" id="col-students">
+        <h2>الطلاب</h2>
+        <div id="roster-view">
+          <div class="subhead">إضافة طالب إلى السجل</div>
+          <label for="new_student_name">اسم الطالب</label>
+          <input id="new_student_name" type="text" placeholder="حمد آل ديحور" />
+          <label for="new_student_id">الرقم الجامعي</label>
+          <input id="new_student_id" type="text" inputmode="numeric" placeholder="441234567" />
+          <button type="button" class="ghost add-btn" id="btn-add-student">إضافة طالب</button>
+          <ul class="list" id="student-list"></ul>
+        </div>
+        <div id="student-detail" class="hidden"></div>
+      </aside>
+
+      <section class="panel" id="col-work">
+        <h2>العمل</h2>
+        <div class="row-2">
+          <div>
+            <label for="student_name">اسم الطالب</label>
+            <input id="student_name" type="text" autocomplete="name" placeholder="يُعبأ من السجل أو يُكتب هنا" />
+          </div>
+          <div>
+            <label for="student_id">الرقم الجامعي</label>
+            <input id="student_id" type="text" inputmode="numeric" placeholder="441234567" />
+          </div>
+        </div>
+        <label>نوع المشاركة</label>
+        <div class="pills">
+          <label><input type="radio" name="participation" value="فردي" checked /> فردي</label>
+          <label><input type="radio" name="participation" value="مشترك" /> مشترك</label>
+        </div>
+        <div id="partners-wrap" class="hidden">
+          <label>الطلاب المشاركون (من السجل)</label>
+          <div class="partner-box" id="partner-options"></div>
+        </div>
+        <label for="track">المسار</label>
+        <select id="track"><option value="">اختر مسار الماجستير</option></select>
+        <label for="work_type">نوع العمل</label>
+        <select id="work_type">
+          <option value="">اختر النوع</option>
+          <option value="جديد">جديد</option>
+          <option value="إعادة صياغة">إعادة صياغة</option>
+          <option value="تكملة">تكملة</option>
+        </select>
+        <label for="word_count">عدد الكلمات المطلوب</label>
+        <input id="word_count" type="number" min="1" step="1" placeholder="8000" />
+        <label for="title">عنوان / موضوع</label>
+        <input id="title" type="text" placeholder="عنوان الورقة أو موضوع البحث" />
+        <label for="notes">الملاحظات والنص المبدئي</label>
+        <textarea id="notes" placeholder="اكتب الملاحظات أو المسودة هنا… يُحتسب عدد الكلمات مباشرة، ويُضاف إليه محتوى ملفات TXT."></textarea>
+        <div class="counter" id="counter">
+          <div class="row"><span>عداد الكلمات الحي</span><strong id="counter-label">0 / —</strong></div>
+          <div class="bar" aria-hidden="true"><i id="counter-bar"></i></div>
+        </div>
+        <div class="drop" id="drop" tabindex="0">
+          اسحب الملفات إلى هنا أو انقر للاختيار
+          <div style="font-size:0.78rem;margin-top:6px">PDF أو DOCX أو TXT</div>
+          <input id="file-input" type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" multiple hidden />
+        </div>
+        <ul class="files" id="file-list"></ul>
+        <button type="button" class="primary" id="btn-start">بدء العمل</button>
+        <p class="hint" id="submit-hint">بعد بدء العمل يُحفظ الطلب في مجلد inbox إن رُبط (متاح في كروم على الحاسوب). على الآيباد يُفتح خيار المشاركة أو يُحمَّل ملف JSON لإرساله في المحادثة مع المدير.</p>
+      </section>
+
+      <aside class="panel" id="col-professors">
+        <h2>الدكاترة</h2>
+        <div class="subhead">إضافة دكتور ومادة</div>
+        <label for="new_professor">اسم الدكتور</label>
+        <input id="new_professor" type="text" placeholder="اسم المشرف أو الدكتور" />
+        <label for="new_course">اسم المادة</label>
+        <input id="new_course" type="text" placeholder="اسم المقرر" />
+        <button type="button" class="ghost add-btn" id="btn-add-professor">إضافة دكتور</button>
+        <label for="professor">الدكتور في العمل الحالي</label>
+        <input id="professor" type="text" placeholder="يُختار من القائمة أو يُكتب" />
+        <label for="course">المادة في العمل الحالي</label>
+        <input id="course" type="text" placeholder="يُختار من المواد أو يُكتب" />
+        <ul class="list" id="professor-list"></ul>
+      </aside>
+    </main>
+
+    <section class="log-panel">
+      <h2>سجل الأحداث</h2>
+      <ul class="log" id="work-log"></ul>
+    </section>
+  </div>
+
+  <div class="toast-box" id="toasts"></div>
+  <div class="modal-back" id="modal-back">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h3 id="modal-title">تم تجهيز الطلب</h3>
+      <p id="modal-body"></p>
+      <div class="actions">
+        <button type="button" class="gold-btn" id="modal-share">مشاركة الملف</button>
+        <button type="button" class="gold-btn" id="modal-pick">حفظ في مجلد inbox…</button>
+        <button type="button" class="ghost" id="modal-ok">موافق</button>
+        <button type="button" class="ghost" id="modal-close">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./state/status.js" id="masar-state" onerror="window.MASAR_STATE=window.MASAR_STATE||null;"></script>
+  <script>
+  (function () {
+    const TRACKS = [
+      "الإدارة الاستراتيجية", "التسويق", "المالية", "الموارد البشرية",
+      "إدارة العمليات وسلاسل الإمداد", "ريادة الأعمال والابتكار",
+      "نظم المعلومات الإدارية والتحول الرقمي", "الأعمال الدولية",
+      "إدارة المشاريع", "القيادة والسلوك التنظيمي", "المحاسبة الإدارية",
+      "إدارة الجودة الشاملة"
+    ];
+    const PIPELINE = [
+      { key: "noura", name: "نورة", role: "استقبال واستخراج" },
+      { key: "library", name: "مكتبة التخصص", role: "مراجع APA" },
+      { key: "writer", name: "كاتب التخصص", role: "كتابة الورقة" },
+      { key: "laila", name: "ليلى", role: "مراجعة" },
+      { key: "fahad", name: "فهد", role: "مطابقة البنود" },
+      { key: "amal", name: "أمل", role: "الغلاف" }
+    ];
+    const STATUS_LABELS = { waiting: "في الانتظار", active: "نشط", review: "مراجعة", done: "منجز", returned: "مُعاد" };
+    const MEM_KEY = "masar.memory";
+    const JOBS_KEY = "masar.jobs";
+    const IDB_NAME = "masar-office";
+    const IDB_STORE = "handles";
+
+    const files = [];
+    let lastBlob = null;
+    let lastFilename = "";
+    let selectedStudentKey = "";
+    let selectedProfessor = "";
+    let detailStudentKey = "";
+    let modalResolve = null;
+
+    const trackSel = document.getElementById("track");
+    TRACKS.forEach((name) => {
+      const opt = document.createElement("option");
+      opt.value = name; opt.textContent = name; trackSel.appendChild(opt);
+    });
+
+    function toast(msg, type) {
+      const el = document.createElement("div");
+      el.className = "toast" + (type === "err" ? " err" : type === "ok" ? " ok" : "");
+      el.textContent = msg;
+      document.getElementById("toasts").appendChild(el);
+      setTimeout(() => el.remove(), 5200);
+    }
+    function escapeHtml(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function field(id) { return document.getElementById(id).value.trim(); }
+    function setField(id, value) { document.getElementById(id).value = value || ""; }
+    function readLS(key, fallback) {
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+      catch (e) { return fallback; }
+    }
+    function writeLS(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
+    function stamp() {
+      const d = new Date();
+      const p = (n) => String(n).padStart(2, "0");
+      return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+    }
+    function formatTime(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return String(iso);
+      try {
+        return new Intl.DateTimeFormat("ar-SA", {
+          timeZone: "Asia/Riyadh", year: "numeric", month: "short", day: "numeric",
+          hour: "2-digit", minute: "2-digit"
+        }).format(d) + " (توقيت الرياض)";
+      } catch (e) { return String(iso); }
+    }
+    function formatDate(iso) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return String(iso);
+      try {
+        return new Intl.DateTimeFormat("ar-SA", { timeZone: "Asia/Riyadh", year: "numeric", month: "short", day: "numeric" }).format(d);
+      } catch (e) { return String(iso); }
+    }
+    function personKey(p) {
+      const id = (p && p.id ? String(p.id) : "").trim();
+      if (id) return "id:" + id;
+      return "name:" + ((p && p.name ? String(p.name) : "").trim());
+    }
+    function samePerson(a, b) { return personKey(a) === personKey(b) && personKey(a) !== "name:"; }
+    function countWords(text) {
+      if (!text) return 0;
+      return String(text).replace(/[\u064B-\u065F\u0670]/g, "").trim()
+        .split(/[\s\u00A0\u2000-\u200B\u2028\u2029\u202F\u205F\u3000\u060C\u061B\u061F.,;:!?()[\]{}'"«»“”‘’،؛؟ـ/\\|+*=<>~^%#@&]+/)
+        .filter((t) => t && /[\p{L}\p{N}]/u.test(t)).length;
+    }
+    function loadMemory() {
+      const mem = readLS(MEM_KEY, { students: [], professors: [] });
+      if (!Array.isArray(mem.students)) mem.students = [];
+      if (!Array.isArray(mem.professors)) mem.professors = [];
+      return mem;
+    }
+    function saveMemory(mem) { writeLS(MEM_KEY, { students: mem.students || [], professors: mem.professors || [] }); }
+    function normalizeStudent(s) {
+      return {
+        name: (s && s.name) || "",
+        id: (s && (s.id || s.student_id)) || "",
+        works: Array.isArray(s && s.works) ? s.works.map(normalizeWork) : []
+      };
+    }
+    function normalizeWork(w) {
+      return {
+        work_id: (w && (w.work_id || w.id)) || "",
+        title: (w && w.title) || "",
+        track: (w && w.track) || "",
+        course: (w && w.course) || "",
+        professor: (w && w.professor) || "",
+        date: (w && (w.date || w.completed_at)) || "",
+        word_count: (w && (w.word_count || w.word_count_target)) || 0,
+        participation: (w && w.participation) === "مشترك" ? "مشترك" : "فردي",
+        partners: Array.isArray(w && w.partners) ? w.partners.map((p) => ({ name: p.name || "", id: p.id || "" })) : [],
+        work_type: (w && w.work_type) || "",
+        source: (w && w.source) || "manual"
+      };
+    }
+    function workKey(w) {
+      if (w.work_id) return "id:" + w.work_id;
+      return "t:" + (w.title || "") + "|" + (w.date || "") + "|" + (w.track || "");
+    }
+    function mergeWorks(base, incoming, preferIncoming) {
+      const list = (base || []).map(normalizeWork);
+      (incoming || []).forEach((raw) => {
+        const inc = normalizeWork(raw);
+        if (!inc.title && !inc.work_id) return;
+        const idx = list.findIndex((w) => workKey(w) === workKey(inc));
+        if (idx === -1) list.push(inc);
+        else if (preferIncoming || inc.source === "pipeline") list[idx] = Object.assign({}, list[idx], inc);
+      });
+      return list;
+    }
+    function mergeStudentLists(base, incoming, preferIncoming) {
+      const list = (base || []).map(normalizeStudent);
+      (incoming || []).forEach((raw) => {
+        const inc = normalizeStudent(raw);
+        if (!inc.name && !inc.id) return;
+        const idx = list.findIndex((s) => personKey(s) === personKey(inc));
+        if (idx === -1) list.push(inc);
+        else {
+          if (inc.name) list[idx].name = inc.name;
+          if (inc.id) list[idx].id = inc.id;
+          list[idx].works = mergeWorks(list[idx].works, inc.works, preferIncoming);
+        }
+      });
+      return list;
+    }
+    function findStudent(mem, keyOrPerson) {
+      const key = typeof keyOrPerson === "string" ? keyOrPerson : personKey(keyOrPerson);
+      return (mem.students || []).find((s) => personKey(s) === key) || null;
+    }
+    function upsertStudent(mem, name, id) {
+      const person = { name: (name || "").trim(), id: (id || "").trim() };
+      if (!person.name || !person.id) return null;
+      let s = findStudent(mem, person);
+      if (s) { s.name = person.name; s.id = person.id; s.works = s.works || []; return s; }
+      s = { name: person.name, id: person.id, works: [] };
+      mem.students.push(s);
+      return s;
+    }
+    function participationOf(s) {
+      const works = (s && s.works) || [];
+      return {
+        total: works.length,
+        solo: works.filter((w) => w.participation !== "مشترك").length,
+        shared: works.filter((w) => w.participation === "مشترك").length
+      };
+    }
+    function countLabel(n, one, two, many) {
+      if (n === 0) return "لا أعمال";
+      if (n === 1) return one;
+      if (n === 2) return two;
+      return n + " " + many;
+    }
+    function getParticipation() {
+      const el = document.querySelector("input[name='participation']:checked");
+      return el ? el.value : "فردي";
+    }
+    function selectedPartners() {
+      return Array.from(document.querySelectorAll("#partner-options input:checked")).map((el) => ({
+        name: el.getAttribute("data-name") || "",
+        id: el.getAttribute("data-id") || ""
+      }));
+    }
+    function currentPrimary() {
+      return { name: field("student_name"), id: field("student_id") };
+    }
+    function mergeFromOffice(state) {
+      if (!state || !Array.isArray(state.students) || !state.students.length) return;
+      const mem = loadMemory();
+      const next = mergeStudentLists(mem.students, state.students, true);
+      if (JSON.stringify(next) !== JSON.stringify(mem.students)) {
+        mem.students = next;
+        saveMemory(mem);
+      }
+    }
+    function collectJobs() {
+      const local = readLS(JOBS_KEY, []);
+      const stateJobs = Object.values((window.MASAR_STATE && window.MASAR_STATE.jobs) || {});
+      const map = new Map();
+      local.forEach((j) => map.set(j.id, j));
+      stateJobs.forEach((j) => map.set(j.id, Object.assign({}, map.get(j.id) || {}, j)));
+      return Array.from(map.values());
+    }
+    function uniqueCompletedWorks() {
+      const keys = new Set();
+      loadMemory().students.forEach((s) => { (s.works || []).forEach((w) => keys.add(workKey(w))); });
+      return keys.size;
+    }
+    function renderCounters() {
+      const state = window.MASAR_STATE || { jobs: {} };
+      const jobs = collectJobs();
+      const inProgress = jobs.filter((j) => j.overall !== "done").length;
+      document.getElementById("count-progress").textContent = String(inProgress);
+      document.getElementById("count-done").textContent = String(uniqueCompletedWorks());
+      document.getElementById("count-students").textContent = String(loadMemory().students.length);
+      const currentId = state.current_request_id;
+      const job = (currentId && state.jobs && state.jobs[currentId]) || jobs.find((j) => j.overall === "active") || null;
+      const box = document.getElementById("current-job");
+      if (!job) box.textContent = "لا يوجد عمل جارٍ حالياً.";
+      else {
+        const st = STATUS_LABELS[job.overall] || "في الانتظار";
+        box.textContent = "العمل الجاري: " + (job.title || job.id) + " — " + (job.student_name || "") + " · " + st;
+      }
+    }
+    function renderPartners(excludeKey, selectedKeys, targetId) {
+      const box = document.getElementById(targetId || "partner-options");
+      const students = loadMemory().students.filter((s) => personKey(s) !== excludeKey && (s.name || s.id));
+      if (!students.length) {
+        box.innerHTML = "<div class='empty'>أضف طلاباً إلى السجل أولاً لاختيار المشاركين.</div>";
+        return;
+      }
+      const chosen = new Set(selectedKeys || []);
+      box.innerHTML = "";
+      students.forEach((s) => {
+        const label = document.createElement("label");
+        const checked = chosen.has(personKey(s)) ? " checked" : "";
+        label.innerHTML = "<input type='checkbox' data-name='" + escapeHtml(s.name) + "' data-id='" + escapeHtml(s.id) + "'" + checked + " /> " +
+          escapeHtml(s.name) + " <small style='color:#9aa3b2'>" + escapeHtml(s.id) + "</small>";
+        box.appendChild(label);
+      });
+    }
+    function togglePartners() {
+      const shared = getParticipation() === "مشترك";
+      document.getElementById("partners-wrap").classList.toggle("hidden", !shared);
+      if (shared) renderPartners(personKey(currentPrimary()), selectedPartners().map(personKey), "partner-options");
+    }
+    document.querySelectorAll("input[name='participation']").forEach((el) => el.addEventListener("change", togglePartners));
+    document.getElementById("student_name").addEventListener("input", togglePartners);
+    document.getElementById("student_id").addEventListener("input", togglePartners);
+    function renderStudents() {
+      const mem = loadMemory();
+      const list = document.getElementById("student-list");
+      list.innerHTML = "";
+      const items = mem.students.slice().sort((a, b) => (b.works || []).length - (a.works || []).length || a.name.localeCompare(b.name, "ar"));
+      if (!items.length) {
+        list.innerHTML = "<div class='empty'>لا يوجد طلاب في السجل بعد. أضف طالباً من الحقول أعلاه.</div>";
+        return;
+      }
+      items.forEach((s) => {
+        const c = participationOf(s);
+        const li = document.createElement("li");
+        if (personKey(s) === selectedStudentKey) li.classList.add("active-item");
+        const summary = c.total
+          ? (countLabel(c.total, "عمل واحد", "عملان", "أعمال") + " — " + c.solo + " فردي، " + c.shared + " مشترك")
+          : "لا أعمال منجزة بعد";
+        li.innerHTML = "<div class='who'>" + escapeHtml(s.name || "طالب") + "</div>" +
+          "<div class='meta'><span>" + escapeHtml(s.id || "—") + "</span><span>" + summary + "</span></div>";
+        const actions = document.createElement("div");
+        actions.className = "actions";
+        actions.style.marginTop = "8px";
+        const editBtn = document.createElement("button");
+        editBtn.type = "button"; editBtn.className = "tiny"; editBtn.textContent = "تعديل";
+        editBtn.addEventListener("click", (e) => { e.stopPropagation(); openStudentDetail(s, true); });
+        const delBtn = document.createElement("button");
+        delBtn.type = "button"; delBtn.className = "tiny danger"; delBtn.textContent = "حذف";
+        delBtn.addEventListener("click", (e) => { e.stopPropagation(); deleteStudent(s); });
+        actions.appendChild(editBtn); actions.appendChild(delBtn);
+        li.appendChild(actions);
+        li.addEventListener("click", () => {
+          selectedStudentKey = personKey(s);
+          setField("student_name", s.name);
+          setField("student_id", s.id);
+          togglePartners();
+          openStudentDetail(s, false);
+        });
+        list.appendChild(li);
+      });
+    }
+
+    function openStudentDetail(student, startEditing) {
+      detailStudentKey = personKey(student);
+      document.getElementById("roster-view").classList.add("hidden");
+      const box = document.getElementById("student-detail");
+      box.classList.remove("hidden");
+      const c = participationOf(student);
+      const works = (student.works || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      const worksHtml = works.length ? works.map((w) => {
+        const partners = (w.partners || []).map((p) => p.name || p.id).filter(Boolean).join("، ");
+        return "<article class='work-card'>" +
+          "<h4>" + escapeHtml(w.title || "بدون عنوان") + "</h4>" +
+          "<p>" + escapeHtml(w.track || "—") + " · " + escapeHtml(w.professor || "—") + (w.course ? " · " + escapeHtml(w.course) : "") + "</p>" +
+          "<p>" + escapeHtml(formatDate(w.date)) + " · " + escapeHtml(String(w.word_count || 0)) + " كلمة · " +
+          escapeHtml(w.participation || "فردي") + (w.work_type ? " · " + escapeHtml(w.work_type) : "") + "</p>" +
+          (w.participation === "مشترك" && partners ? "<p>مع: " + escapeHtml(partners) + "</p>" : "") +
+          "<div class='actions' style='margin-top:6px'><button type='button' class='tiny danger' data-del-work='" + escapeHtml(w.work_id || workKey(w)) + "'>حذف العمل</button></div>" +
+          "</article>";
+      }).join("") : "<div class='empty'>لا توجد أعمال منجزة في ذاكرة هذا الطالب بعد.</div>";
+      const trackOpts = TRACKS.map((t) => "<option value='" + escapeHtml(t) + "'>" + escapeHtml(t) + "</option>").join("");
+      box.innerHTML =
+        "<button type='button' class='tiny' id='btn-back-roster'>رجوع إلى السجل</button>" +
+        "<div class='detail-head' style='margin-top:12px'>" +
+        "<div><div class='who' style='font-size:1.1rem'>" + escapeHtml(student.name) + "</div>" +
+        "<div class='meta' style='margin-top:4px;color:#9aa3b2'>" + escapeHtml(student.id) + "</div></div>" +
+        "<div class='actions'><button type='button' class='tiny' id='btn-edit-student'>تعديل</button>" +
+        "<button type='button' class='tiny danger' id='btn-delete-student'>حذف</button></div></div>" +
+        "<p style='color:#9aa3b2;font-size:0.85rem'>" + countLabel(c.total, "عمل واحد منجز", "عملان منجزان", "أعمال منجزة") +
+        " — " + c.solo + " فردي، " + c.shared + " مشترك</p>" +
+        "<div id='edit-student-form' class='" + (startEditing ? "" : "hidden") + "'>" +
+        "<label>اسم الطالب</label><input id='edit_student_name' type='text' value='" + escapeHtml(student.name) + "' />" +
+        "<label>الرقم الجامعي</label><input id='edit_student_id' type='text' value='" + escapeHtml(student.id) + "' />" +
+        "<button type='button' class='ghost add-btn' id='btn-save-student'>حفظ التعديل</button></div>" +
+        "<div class='subhead'>ذاكرة الأعمال المنجزة</div>" + worksHtml +
+        "<div class='subhead'>إضافة عمل منجز سابق</div>" +
+        "<label>العنوان</label><input id='mem_title' type='text' />" +
+        "<label>المسار</label><select id='mem_track'><option value=''>اختر المسار</option>" + trackOpts + "</select>" +
+        "<label>الدكتور</label><input id='mem_professor' type='text' />" +
+        "<label>المادة</label><input id='mem_course' type='text' />" +
+        "<label>التاريخ</label><input id='mem_date' type='date' />" +
+        "<label>عدد الكلمات</label><input id='mem_words' type='number' min='1' step='1' />" +
+        "<label>نوع العمل</label><select id='mem_work_type'><option value='جديد'>جديد</option><option value='إعادة صياغة'>إعادة صياغة</option><option value='تكملة'>تكملة</option></select>" +
+        "<label>نوع المشاركة</label><div class='pills'>" +
+        "<label><input type='radio' name='mem_part' value='فردي' checked /> فردي</label>" +
+        "<label><input type='radio' name='mem_part' value='مشترك' /> مشترك</label></div>" +
+        "<div id='mem-partners-wrap' class='hidden'><label>الطلاب المشاركون</label><div class='partner-box' id='mem-partner-options'></div></div>" +
+        "<button type='button' class='ghost add-btn' id='btn-add-memory'>حفظ العمل في الذاكرة</button>";
+      document.getElementById("btn-back-roster").addEventListener("click", closeStudentDetail);
+      document.getElementById("btn-edit-student").addEventListener("click", () => document.getElementById("edit-student-form").classList.toggle("hidden"));
+      document.getElementById("btn-delete-student").addEventListener("click", () => deleteStudent(student));
+      document.getElementById("btn-save-student").addEventListener("click", () => saveStudentEdit(student));
+      document.getElementById("btn-add-memory").addEventListener("click", () => addManualWork(student));
+      box.querySelectorAll("[data-del-work]").forEach((btn) => {
+        btn.addEventListener("click", () => deleteWork(student, btn.getAttribute("data-del-work")));
+      });
+      const refreshMemPartners = () => {
+        const shared = (document.querySelector("input[name='mem_part']:checked") || {}).value === "مشترك";
+        document.getElementById("mem-partners-wrap").classList.toggle("hidden", !shared);
+        if (shared) renderPartners(personKey(student), [], "mem-partner-options");
+      };
+      box.querySelectorAll("input[name='mem_part']").forEach((el) => el.addEventListener("change", refreshMemPartners));
+    }
+    function closeStudentDetail() {
+      detailStudentKey = "";
+      document.getElementById("student-detail").classList.add("hidden");
+      document.getElementById("student-detail").innerHTML = "";
+      document.getElementById("roster-view").classList.remove("hidden");
+      renderStudents();
+    }
+    function saveStudentEdit(oldStudent) {
+      const name = field("edit_student_name");
+      const id = field("edit_student_id");
+      if (!name || !id) { toast("أدخل اسم الطالب ورقمه الجامعي.", "err"); return; }
+      const mem = loadMemory();
+      const oldKey = personKey(oldStudent);
+      const clash = mem.students.find((s) => personKey(s) === personKey({ name: name, id: id }) && personKey(s) !== oldKey);
+      if (clash) { toast("هذا الرقم الجامعي مرتبط بطالب آخر.", "err"); return; }
+      mem.students.forEach((s) => {
+        if (personKey(s) === oldKey) { s.name = name; s.id = id; }
+        (s.works || []).forEach((w) => {
+          (w.partners || []).forEach((p) => {
+            if (samePerson(p, oldStudent)) { p.name = name; p.id = id; }
+          });
+        });
+      });
+      saveMemory(mem);
+      selectedStudentKey = personKey({ name: name, id: id });
+      setField("student_name", name);
+      setField("student_id", id);
+      toast("حُفظ تعديل الطالب.", "ok");
+      const updated = findStudent(loadMemory(), selectedStudentKey);
+      if (updated) openStudentDetail(updated, false);
+      renderAll();
+    }
+    function deleteStudent(student) {
+      showModal("حذف الطالب", "هل تريد حذف «" + student.name + "» من السجل؟ لن يُحذف ذكرهم من أعمال الطلاب الآخرين المشتركة.", "confirm").then((ok) => {
+        if (!ok) return;
+        const mem = loadMemory();
+        mem.students = mem.students.filter((s) => personKey(s) !== personKey(student));
+        saveMemory(mem);
+        if (selectedStudentKey === personKey(student)) selectedStudentKey = "";
+        toast("حُذف الطالب من السجل.", "ok");
+        closeStudentDetail();
+        renderAll();
+      });
+    }
+    function deleteWork(student, key) {
+      const mem = loadMemory();
+      const s = findStudent(mem, student);
+      if (!s) return;
+      s.works = (s.works || []).filter((w) => (w.work_id || workKey(w)) !== key);
+      saveMemory(mem);
+      toast("حُذف العمل من ذاكرة الطالب.", "ok");
+      const updated = findStudent(loadMemory(), personKey(student));
+      if (updated) openStudentDetail(updated, false);
+      renderCounters();
+      renderStudents();
+    }
+    function addManualWork(student) {
+      const title = field("mem_title");
+      const track = field("mem_track");
+      const professor = field("mem_professor");
+      const course = field("mem_course");
+      const dateVal = field("mem_date");
+      const words = Number(field("mem_words"));
+      const workType = field("mem_work_type") || "جديد";
+      const part = (document.querySelector("input[name='mem_part']:checked") || {}).value || "فردي";
+      if (!title || !track || !professor || !course || !dateVal || !words) {
+        toast("أكمل بيانات العمل المنجز: العنوان، المسار، الدكتور، المادة، التاريخ، وعدد الكلمات.", "err");
+        return;
+      }
+      let partners = [];
+      if (part === "مشترك") {
+        partners = Array.from(document.querySelectorAll("#mem-partner-options input:checked")).map((el) => ({
+          name: el.getAttribute("data-name") || "", id: el.getAttribute("data-id") || ""
+        }));
+        if (!partners.length) { toast("العمل المشترك يحتاج إلى طالب واحد على الأقل من السجل.", "err"); return; }
+      }
+      const workId = "manual-" + stamp() + "-" + Math.random().toString(36).slice(2, 6);
+      const everyone = [{ name: student.name, id: student.id }].concat(partners);
+      const mem = loadMemory();
+      everyone.forEach((person) => {
+        const target = upsertStudent(mem, person.name, person.id);
+        if (!target) return;
+        const others = everyone.filter((p) => personKey(p) !== personKey(person));
+        target.works.push({
+          work_id: workId, title: title, track: track, course: course, professor: professor,
+          date: dateVal, word_count: words, participation: part, partners: others,
+          work_type: workType, source: "manual"
+        });
+      });
+      saveMemory(mem);
+      toast("أُضيف العمل إلى ذاكرة " + (part === "مشترك" ? "الطلاب المشاركين" : "الطالب") + ".", "ok");
+      const updated = findStudent(loadMemory(), personKey(student));
+      if (updated) openStudentDetail(updated, false);
+      renderAll();
+    }
+    document.getElementById("btn-add-student").addEventListener("click", () => {
+      const name = field("new_student_name");
+      const id = field("new_student_id");
+      if (!name || !id) { toast("أدخل اسم الطالب ورقمه الجامعي.", "err"); return; }
+      const mem = loadMemory();
+      const existing = findStudent(mem, { name: name, id: id });
+      if (existing) {
+        existing.name = name;
+        toast("هذا الطالب موجود في السجل. يمكنك تعديل بياناته من بطاقته.", "ok");
+      } else if (mem.students.some((s) => (s.id || "") === id)) {
+        toast("الرقم الجامعي مسجّل مسبقاً لطالب آخر.", "err");
+        return;
+      } else {
+        mem.students.push({ name: name, id: id, works: [] });
+        toast("أُضيف الطالب إلى السجل.", "ok");
+      }
+      saveMemory(mem);
+      setField("new_student_name", "");
+      setField("new_student_id", "");
+      selectedStudentKey = personKey({ name: name, id: id });
+      setField("student_name", name);
+      setField("student_id", id);
+      renderAll();
+    });
+    function renderProfessors() {
+      const mem = loadMemory();
+      const list = document.getElementById("professor-list");
+      list.innerHTML = "";
+      const items = (mem.professors || []).slice().sort((a, b) => a.name.localeCompare(b.name, "ar"));
+      if (!items.length) {
+        list.innerHTML = "<div class='empty'>لا دكاترة بعد. أضف الدكتور ومادته من الحقول أعلاه.</div>";
+        return;
+      }
+      items.forEach((p) => {
+        const li = document.createElement("li");
+        if (p.name === selectedProfessor) li.classList.add("active-item");
+        const chips = (p.courses || []).map((c) => "<span class='chip' data-course='" + escapeHtml(c) + "'>" + escapeHtml(c) + "</span>").join("");
+        li.innerHTML = "<div class='detail-head'><div class='who'>" + escapeHtml(p.name) + "</div>" +
+          "<button type='button' class='tiny danger' data-del-prof>حذف</button></div>" +
+          "<div class='chips'>" + (chips || "<span>لا مواد بعد</span>") + "</div>";
+        li.addEventListener("click", (e) => {
+          if (e.target && e.target.getAttribute && e.target.getAttribute("data-del-prof") != null) return;
+          setField("professor", p.name);
+          const course = e.target && e.target.getAttribute && e.target.getAttribute("data-course");
+          if (course) setField("course", course);
+          selectedProfessor = p.name;
+          renderProfessors();
+        });
+        li.querySelector("[data-del-prof]").addEventListener("click", (e) => {
+          e.stopPropagation();
+          deleteProfessor(p.name);
+        });
+        list.appendChild(li);
+      });
+    }
+    document.getElementById("btn-add-professor").addEventListener("click", () => {
+      const name = field("new_professor");
+      const course = field("new_course");
+      if (!name) { toast("أدخل اسم الدكتور.", "err"); return; }
+      const mem = loadMemory();
+      let p = mem.professors.find((x) => x.name === name);
+      if (!p) { p = { name: name, courses: [] }; mem.professors.push(p); }
+      if (course && !(p.courses || []).includes(course)) p.courses.push(course);
+      saveMemory(mem);
+      setField("professor", name);
+      if (course) setField("course", course);
+      setField("new_professor", "");
+      setField("new_course", "");
+      selectedProfessor = name;
+      toast(course ? "أُضيف الدكتور والمادة إلى السجل." : "أُضيف الدكتور إلى السجل.", "ok");
+      renderProfessors();
+    });
+    function deleteProfessor(name) {
+      const mem = loadMemory();
+      mem.professors = mem.professors.filter((p) => p.name !== name);
+      saveMemory(mem);
+      if (selectedProfessor === name) selectedProfessor = "";
+      renderProfessors();
+    }
+
+    function currentWords() {
+      return countWords(document.getElementById("notes").value) + files.reduce((sum, f) => sum + (f.textWords || 0), 0);
+    }
+    function updateCounter() {
+      const current = currentWords();
+      const target = Number(document.getElementById("word_count").value) || 0;
+      document.getElementById("counter-label").textContent = target ? (current + " / " + target) : (current + " / —");
+      document.getElementById("counter-bar").style.width = (target ? Math.min(100, Math.round((current / target) * 100)) : 0) + "%";
+      document.getElementById("counter").classList.toggle("over", target > 0 && current > target);
+    }
+    function formatSize(n) {
+      if (n < 1024) return n + " بايت";
+      if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " ك.ب";
+      return (n / (1024 * 1024)).toFixed(1) + " م.ب";
+    }
+    function renderFiles() {
+      const box = document.getElementById("file-list");
+      box.innerHTML = "";
+      files.forEach((f, i) => {
+        const li = document.createElement("li");
+        const extra = f.kind === "txt" ? (" — " + (f.textWords || 0) + " كلمة") : "";
+        li.innerHTML = "<span>" + escapeHtml(f.name) + " <small style='color:#9aa3b2'>(" + formatSize(f.size) + extra + ")</small></span>";
+        const btn = document.createElement("button");
+        btn.type = "button"; btn.textContent = "حذف";
+        btn.addEventListener("click", () => { files.splice(i, 1); renderFiles(); updateCounter(); });
+        li.appendChild(btn);
+        box.appendChild(li);
+      });
+    }
+    function isAllowed(file) {
+      const name = (file.name || "").toLowerCase();
+      const type = (file.type || "").toLowerCase();
+      return name.endsWith(".pdf") || name.endsWith(".docx") || name.endsWith(".txt") ||
+        type === "application/pdf" || type === "text/plain" ||
+        type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+    }
+    function addFiles(list) {
+      Array.from(list || []).forEach((file) => {
+        if (!isAllowed(file)) { toast("يُقبل فقط PDF و DOCX و TXT: " + file.name, "err"); return; }
+        const rec = { name: file.name, type: file.type || "", size: file.size, file: file, text: "", textWords: 0, kind: "bin" };
+        if (/\.txt$/i.test(file.name) || file.type === "text/plain") {
+          rec.kind = "txt";
+          const reader = new FileReader();
+          reader.onload = () => { rec.text = String(reader.result || ""); rec.textWords = countWords(rec.text); renderFiles(); updateCounter(); };
+          reader.readAsText(file, "utf-8");
+        }
+        files.push(rec);
+      });
+      renderFiles();
+      updateCounter();
+    }
+    const drop = document.getElementById("drop");
+    const fileInput = document.getElementById("file-input");
+    drop.addEventListener("click", () => fileInput.click());
+    drop.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") fileInput.click(); });
+    fileInput.addEventListener("change", () => { addFiles(fileInput.files); fileInput.value = ""; });
+    ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("drag"); }));
+    ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("drag"); }));
+    drop.addEventListener("drop", (e) => addFiles(e.dataTransfer.files));
+    document.getElementById("notes").addEventListener("input", updateCounter);
+    document.getElementById("word_count").addEventListener("input", updateCounter);
+
+    function stationStatus(state, key) {
+      const currentId = state && state.current_request_id;
+      const job = currentId && state.jobs ? state.jobs[currentId] : null;
+      const src = (job && job.stations) || (state && state.stations) || {};
+      return (src[key] && src[key].status) || "waiting";
+    }
+    function renderPipeline() {
+      const state = window.MASAR_STATE || { stations: {}, jobs: {}, current_request_id: null, log: [] };
+      const sultanStatus = stationStatus(state, "sultan");
+      const root = document.getElementById("pipeline");
+      root.innerHTML = "";
+      PIPELINE.forEach((st) => {
+        const status = stationStatus(state, st.key);
+        const card = document.createElement("article");
+        card.className = "station " + status;
+        card.innerHTML = "<div class='name'>" + st.name + "</div><div class='role'>" + st.role + "</div><div class='badge'>" + (STATUS_LABELS[status] || "في الانتظار") + "</div>";
+        root.appendChild(card);
+        const gate = document.createElement("div");
+        gate.className = "gate" + (sultanStatus === "active" || sultanStatus === "review" ? " active" : "");
+        gate.innerHTML = "<div class='diamond'></div><div>سلطان</div>";
+        gate.title = "سلطان الراشد — مشرف الجودة (بوابة بعد كل خطوة)";
+        root.appendChild(gate);
+      });
+      const active = PIPELINE.find((st) => stationStatus(state, st.key) === "active");
+      const caption = document.getElementById("pipeline-caption");
+      if (sultanStatus === "active" || sultanStatus === "review") caption.textContent = "سلطان الراشد يراجع الخطوة الحالية";
+      else if (active) caption.textContent = "الموظف النشط الآن: " + active.name;
+      else {
+        const job = state.current_request_id && state.jobs ? state.jobs[state.current_request_id] : null;
+        caption.textContent = job && job.overall === "done" ? "أُنجز العمل الحالي" : "جميع المحطات في الانتظار";
+      }
+      renderLog(state);
+    }
+    function renderLog(state) {
+      const entries = (state && state.log ? state.log.slice() : []).reverse().slice(0, 50);
+      const box = document.getElementById("work-log");
+      box.innerHTML = "";
+      if (!entries.length) {
+        box.innerHTML = "<li class='empty'>لا يوجد سجل بعد. سيظهر هنا مسار كل طلب بعد استلامه.</li>";
+        return;
+      }
+      entries.forEach((e) => {
+        const li = document.createElement("li");
+        const sta = STATUS_LABELS[e.status] || e.status || "";
+        li.innerHTML = "<time>" + escapeHtml(formatTime(e.time)) + "</time>" +
+          escapeHtml((e.note || "") + (e.request_id ? " — " + e.request_id : "") + (sta ? " · " + sta : ""));
+        box.appendChild(li);
+      });
+    }
+    function idbOpen() {
+      return new Promise((res, rej) => {
+        const r = indexedDB.open(IDB_NAME, 1);
+        r.onupgradeneeded = () => r.result.createObjectStore(IDB_STORE);
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      });
+    }
+    async function saveHandle(handle) {
+      const db = await idbOpen();
+      await new Promise((res, rej) => {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(handle, "inbox");
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+      });
+    }
+    async function loadHandle() {
+      const db = await idbOpen();
+      return new Promise((res, rej) => {
+        const q = db.transaction(IDB_STORE, "readonly").objectStore(IDB_STORE).get("inbox");
+        q.onsuccess = () => res(q.result || null);
+        q.onerror = () => rej(q.error);
+      });
+    }
+    async function ensurePermission(handle) {
+      const opts = { mode: "readwrite" };
+      if (handle.queryPermission && (await handle.queryPermission(opts)) === "granted") return true;
+      if (handle.requestPermission && (await handle.requestPermission(opts)) === "granted") return true;
+      return false;
+    }
+    async function pickInboxFolder() {
+      if (!window.showDirectoryPicker) {
+        toast("المتصفح لا يدعم الكتابة المباشرة إلى المجلد. حمّل الملف واحفظه يدوياً في inbox.", "err");
+        return null;
+      }
+      const handle = await window.showDirectoryPicker({ mode: "readwrite" });
+      await saveHandle(handle);
+      updateInboxButton(handle);
+      toast(handle.name && handle.name !== "inbox" ? ("رُبط المجلد «" + handle.name + "». يُفضّل اختيار مجلد inbox.") : "رُبط مجلد inbox.", "ok");
+      return handle;
+    }
+    async function getInboxFolder(promptIfMissing) {
+      try {
+        const handle = await loadHandle();
+        if (handle && await ensurePermission(handle)) return handle;
+      } catch (e) { /* ignore */ }
+      if (promptIfMissing) return pickInboxFolder();
+      return null;
+    }
+    async function writeInboxFile(filename, blob, promptIfMissing) {
+      const dir = await getInboxFolder(promptIfMissing);
+      if (!dir) return { ok: false };
+      const fh = await dir.getFileHandle(filename, { create: true });
+      const writable = await fh.createWritable();
+      await writable.write(blob);
+      await writable.close();
+      return { ok: true, folder: dir.name };
+    }
+    async function updateInboxButton(preloaded) {
+      let handle = preloaded;
+      try { if (!handle) handle = await loadHandle(); } catch (e) { handle = null; }
+      const btn = document.getElementById("btn-link-inbox");
+      if (handle) {
+        btn.textContent = "مجلد inbox مرتبط" + (handle.name ? " (" + handle.name + ")" : "");
+        btn.classList.add("ok");
+      } else {
+        btn.textContent = "ربط مجلد inbox";
+        btn.classList.remove("ok");
+      }
+    }
+    document.getElementById("btn-link-inbox").addEventListener("click", () => {
+      pickInboxFolder().catch((err) => toast(err.message || "تعذر ربط المجلد", "err"));
+    });
+
+    function showModal(title, body, mode) {
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-body").textContent = body;
+      const canPick = !!window.showDirectoryPicker && (mode === "saved" || mode === "share");
+      document.getElementById("modal-pick").style.display = canPick ? "inline-flex" : "none";
+      const showShare = (mode === "saved" || mode === "share") && !!navigator.share;
+      document.getElementById("modal-share").style.display = showShare ? "inline-flex" : "none";
+      document.getElementById("modal-ok").style.display = mode === "confirm" ? "inline-flex" : "none";
+      document.getElementById("modal-close").textContent = mode === "confirm" ? "إلغاء" : "إغلاق";
+      document.getElementById("modal-back").classList.add("show");
+      return new Promise((resolve) => { modalResolve = resolve; });
+    }
+    function closeModal(result) {
+      document.getElementById("modal-back").classList.remove("show");
+      if (modalResolve) { const r = modalResolve; modalResolve = null; r(result); }
+    }
+    document.getElementById("modal-close").addEventListener("click", () => closeModal(false));
+    document.getElementById("modal-ok").addEventListener("click", () => closeModal(true));
+    document.getElementById("modal-back").addEventListener("click", (e) => { if (e.target.id === "modal-back") closeModal(false); });
+    document.getElementById("modal-pick").addEventListener("click", async () => {
+      if (!lastBlob || !lastFilename) return;
+      try {
+        const result = await writeInboxFile(lastFilename, lastBlob, true);
+        if (result.ok) {
+          toast("حُفظ الطلب في مجلد " + (result.folder || "inbox") + ".", "ok");
+          document.getElementById("modal-body").textContent = "حُفظ الطلب مباشرة في المجلد المختار. سيقرأه روتين الاستقبال من inbox ويشغّل المسار.";
+          document.getElementById("modal-pick").style.display = "none";
+        }
+      } catch (err) { toast(err.message || "تعذر الحفظ في المجلد", "err"); }
+    });
+
+    function validate() {
+      const required = [
+        ["student_name", "اسم الطالب"], ["student_id", "الرقم الجامعي"],
+        ["professor", "اسم الدكتور"], ["course", "اسم المادة"],
+        ["track", "المسار"], ["work_type", "نوع العمل"], ["title", "عنوان / موضوع"]
+      ];
+      for (const [id, label] of required) if (!field(id)) return "يرجى تعبئة حقل " + label + ".";
+      if (!Number.isFinite(Number(field("word_count"))) || Number(field("word_count")) < 1) return "يرجى إدخال عدد الكلمات المطلوب.";
+      if (getParticipation() === "مشترك" && !selectedPartners().length) return "العمل المشترك يحتاج إلى اختيار طالب مشارك واحد على الأقل من السجل.";
+      const primary = currentPrimary();
+      if (selectedPartners().some((p) => personKey(p) === personKey(primary))) return "لا يمكن اختيار الطالب نفسه مشاركاً.";
+      return "";
+    }
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || "");
+          resolve(result.includes(",") ? result.split(",")[1] : result);
+        };
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+    }
+    function downloadBlob(blob, filename) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+    }
+    function canShareFile(file) {
+      try { return !!(navigator.canShare && navigator.canShare({ files: [file] })); }
+      catch (e) { return false; }
+    }
+    async function shareOrDownload(blob, filename) {
+      const file = new File([blob], filename, { type: "application/json" });
+      if (canShareFile(file)) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: "طلب مكتب المسار",
+            text: "ملف طلب بدء العمل — أرسله للمدير أو احفظه في مجلد inbox"
+          });
+          return "shared";
+        } catch (e) {
+          if (e && e.name === "AbortError") return "cancelled";
+        }
+      }
+      downloadBlob(blob, filename);
+      return "downloaded";
+    }
+    function rememberOnSubmit(payload) {
+      const mem = loadMemory();
+      upsertStudent(mem, payload.student_name, payload.student_id);
+      (payload.partners || []).forEach((p) => upsertStudent(mem, p.name, p.id));
+      let prof = mem.professors.find((x) => x.name === payload.professor);
+      if (!prof) { prof = { name: payload.professor, courses: [] }; mem.professors.push(prof); }
+      if (payload.course && !(prof.courses || []).includes(payload.course)) prof.courses.push(payload.course);
+      saveMemory(mem);
+      const jobs = readLS(JOBS_KEY, []);
+      jobs.push({
+        id: payload.id, student_name: payload.student_name, student_id: payload.student_id,
+        professor: payload.professor, course: payload.course, track: payload.track,
+        work_type: payload.work_type, participation: payload.participation, partners: payload.partners,
+        title: payload.title, word_count_target: payload.word_count_target, created_at: payload.created_at, overall: "waiting"
+      });
+      writeLS(JOBS_KEY, jobs);
+      selectedStudentKey = personKey({ name: payload.student_name, id: payload.student_id });
+      selectedProfessor = payload.professor;
+    }
+
+    async function startWork() {
+      const error = validate();
+      if (error) { toast(error, "err"); return; }
+      const btn = document.getElementById("btn-start");
+      btn.disabled = true;
+      try {
+        const ts = stamp();
+        const id = "masar-request-" + ts + "-" + Math.random().toString(36).slice(2, 6);
+        const filename = "masar-request-" + ts + ".json";
+        const embedded = [];
+        for (const f of files) embedded.push({ name: f.name, type: f.type, size: f.size, data: await fileToBase64(f.file) });
+        const participation = getParticipation();
+        const payload = {
+          id: id, created_at: new Date().toISOString(),
+          student_name: field("student_name"), student_id: field("student_id"),
+          professor: field("professor"), course: field("course"),
+          track: field("track"), work_type: field("work_type"),
+          participation: participation,
+          partners: participation === "مشترك" ? selectedPartners() : [],
+          word_count_target: Number(field("word_count")),
+          word_count_current: currentWords(),
+          title: field("title"), notes: field("notes"), files: embedded
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        lastBlob = blob; lastFilename = filename;
+        let savedDirect = false, folderName = "";
+        try {
+          const result = await writeInboxFile(filename, blob, false);
+          savedDirect = !!(result && result.ok);
+          folderName = (result && result.folder) || "";
+        } catch (e) { savedDirect = false; }
+        let delivery = savedDirect ? "inbox" : "download";
+        if (!savedDirect) delivery = await shareOrDownload(blob, filename);
+        rememberOnSubmit(payload);
+        renderAll();
+        let msg, toastMsg;
+        if (savedDirect) {
+          msg = "حُفظ الطلب مباشرة في مجلد " + (folderName || "inbox") + " باسم " + filename + ". سيقرأه روتين الاستقبال ويشغّل المسار.";
+          toastMsg = "بدأ العمل: حُفظ الطلب في inbox.";
+        } else if (delivery === "shared") {
+          msg = "تمت مشاركة الملف " + filename + ". أرسله للمدير أو احفظه، ثم أرفقه في المحادثة إن لزم.";
+          toastMsg = "بدأ العمل: تمت مشاركة ملف الطلب.";
+        } else if (delivery === "cancelled") {
+          msg = "لم تكتمل المشاركة. يمكنك مشاركة الملف أو تنزيله من هنا، ثم إرساله في المحادثة مع المدير.";
+          toastMsg = "بدأ العمل: ملف الطلب جاهز للمشاركة أو التنزيل.";
+        } else {
+          msg = "تم تنزيل الملف " + filename + ". على الآيباد استخدم المشاركة لإرساله، أو أرسل الملف في المحادثة مع المدير. في كروم على الحاسوب يمكن ربط مجلد inbox للحفظ المباشر.";
+          toastMsg = "بدأ العمل: نُزّل ملف الطلب.";
+        }
+        document.getElementById("submit-hint").textContent = msg;
+        showModal("بدء العمل", msg, savedDirect ? "info" : "share");
+        toast(toastMsg, "ok");
+      } catch (err) {
+        toast(err.message || "تعذر تجهيز الطلب", "err");
+      } finally { btn.disabled = false; }
+    }
+    document.getElementById("btn-start").addEventListener("click", startWork);
+
+    function exportMemory() {
+      const mem = loadMemory();
+      const payload = {
+        type: "masar-memory",
+        version: 1,
+        exported_at: new Date().toISOString(),
+        students: mem.students,
+        professors: mem.professors
+      };
+      downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }), "masar-memory-" + stamp() + ".json");
+      toast("صُدّرت ذاكرة الطلاب والأعمال والدكاترة.", "ok");
+    }
+    function importMemoryFile(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result || ""));
+          const incomingStudents = data.students || (data.memory && data.memory.students) || [];
+          const incomingProfs = data.professors || (data.memory && data.memory.professors) || [];
+          if (!Array.isArray(incomingStudents) && !Array.isArray(incomingProfs)) throw new Error("ملف غير معروف");
+          const mem = loadMemory();
+          mem.students = mergeStudentLists(mem.students, incomingStudents || [], true);
+          const profs = mem.professors.slice();
+          (incomingProfs || []).forEach((p) => {
+            if (!p || !p.name) return;
+            let cur = profs.find((x) => x.name === p.name);
+            if (!cur) { cur = { name: p.name, courses: [] }; profs.push(cur); }
+            (p.courses || []).forEach((c) => { if (c && !cur.courses.includes(c)) cur.courses.push(c); });
+          });
+          mem.professors = profs;
+          saveMemory(mem);
+          toast("دُمجت الذاكرة المستوردة مع السجل الحالي.", "ok");
+          if (detailStudentKey) closeStudentDetail();
+          renderAll();
+        } catch (err) {
+          toast("تعذر استيراد الملف. تأكد أنه JSON لذاكرة مكتب المسار.", "err");
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    }
+    document.getElementById("btn-export").addEventListener("click", exportMemory);
+    document.getElementById("btn-import").addEventListener("click", () => document.getElementById("import-file").click());
+    document.getElementById("import-file").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (file) importMemoryFile(file);
+    });
+
+    function renderAll() {
+      mergeFromOffice(window.MASAR_STATE);
+      renderPipeline();
+      renderCounters();
+      if (!detailStudentKey) renderStudents();
+      renderProfessors();
+      togglePartners();
+    }
+    function refreshStateScript() {
+      return new Promise((resolve) => {
+        const old = document.getElementById("masar-state");
+        const s = document.createElement("script");
+        s.id = "masar-state";
+        s.src = "./state/status.js?t=" + Date.now();
+        s.onload = () => { renderAll(); resolve(); };
+        s.onerror = () => { window.MASAR_STATE = window.MASAR_STATE || null; renderAll(); resolve(); };
+        if (old && old.parentNode) old.parentNode.replaceChild(s, old);
+        else document.head.appendChild(s);
+      });
+    }
+
+    document.getElementById("modal-share").addEventListener("click", async () => {
+      if (!lastBlob || !lastFilename) return;
+      const result = await shareOrDownload(lastBlob, lastFilename);
+      if (result === "shared") toast("تمت مشاركة ملف الطلب.", "ok");
+      else if (result === "downloaded") toast("نُزّل ملف الطلب.", "ok");
+    });
+
+    renderAll();
+    updateCounter();
+    updateInboxButton();
+    if (!window.showDirectoryPicker) {
+      const inboxBtn = document.getElementById("btn-link-inbox");
+      if (inboxBtn) inboxBtn.classList.add("hidden");
+    }
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
+    }
+    setInterval(refreshStateScript, 5000);
+  })();
+  </script>
+</body>
+</html>
