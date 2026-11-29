@@ -8,14 +8,17 @@
 
 هذا المستودع عام.
 
-## تفعيل GitHub Pages
+## تفعيل GitHub Pages (مرة واحدة)
 
-النشر التلقائي يحتاج تفعيل الصفحات مرة واحدة من إعدادات المستودع (لا يمكن للتوكن الحالي إنشاء موقع Pages):
+لم يمكن تفعيل الصفحات تلقائياً من هنا. بعد هذه الخطوة يصبح الرابط العام جاهزاً:
 
 1. افتح [Settings → Pages](https://github.com/mcd6786-svg/masar-office/settings/pages).
-2. تحت Build and deployment اختر Source: **GitHub Actions**.
-3. من تبويب Actions أعد تشغيل مسار **Deploy GitHub Pages** (Run workflow).
+2. تحت Build and deployment اختر Source: **Deploy from a branch**.
+3. Branch: **main** و Folder: **/ (root)** ثم Save.
 
-بعد نجاح التشغيل يكون الرابط:
+بعد دقيقة تقريباً يُفتح الموقع على:
 
 https://mcd6786-svg.github.io/masar-office/
+
+- على الآيباد: افتح الرابط في Safari ثم زر المشاركة → إضافة إلى الشاشة الرئيسية.
+- في Chrome: افتح الرابط ثم أيقونة التثبيت في شريط العنوان (أو القائمة → تثبيت مكتب المسار).
