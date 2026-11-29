@@ -1,5 +1,5 @@
 /* مكتب المسار — offline cache */
-const CACHE = "masar-office-v2";
+const CACHE = "masar-office-v3";
 const PRECACHE = [
   "./",
   "./index.html",

@@ -176,25 +176,14 @@
     .modal h3 { margin: 0 0 8px; }
     .modal p { color: var(--muted); line-height: 1.7; }
     .modal .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
-    .icon-btn { gap: 8px; }
-    .icon-btn svg { flex-shrink: 0; }
-    #settings-back .modal { width: min(560px, 100%); }
-    .settings-status {
-      margin: 10px 0 0; padding: 10px 12px; border-radius: 12px;
-      background: var(--bg-elev); border: 1px solid var(--line); color: var(--ink); font-size: 0.88rem;
-    }
-    .settings-status.ok { border-color: rgba(61,207,154,0.45); color: var(--emerald); }
-    .settings-status.warn { border-color: rgba(224,122,106,0.4); color: var(--gold-soft); }
-    #office-key { width: 100%; }
     .link-dot {
       display: inline-flex; align-items: center; gap: 8px; margin: 10px 0 0;
-      color: var(--muted); font-size: 0.82rem;
+      color: var(--emerald); font-size: 0.82rem;
     }
     .link-dot i {
-      width: 9px; height: 9px; border-radius: 50%; background: var(--dim); display: inline-block;
+      width: 9px; height: 9px; border-radius: 50%; background: var(--emerald); display: inline-block;
+      box-shadow: 0 0 0 4px rgba(61,207,154,0.16);
     }
-    .link-dot.ready { color: var(--emerald); }
-    .link-dot.ready i { background: var(--emerald); box-shadow: 0 0 0 4px rgba(61,207,154,0.16); }
     .hidden { display: none !important; }
     #col-work { grid-area: work; }
     #col-students { grid-area: students; }
@@ -248,13 +237,6 @@
         <button type="button" class="ghost" id="btn-import">استيراد الذاكرة</button>
         <input id="import-file" type="file" accept="application/json,.json" hidden />
         <button type="button" class="ghost" id="btn-link-inbox">ربط مجلد inbox</button>
-        <button type="button" class="ghost icon-btn" id="btn-settings" aria-haspopup="dialog" aria-controls="settings-back" title="إعدادات الربط">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 15.5A3.5 3.5 0 1 0 12 8.5a3.5 3.5 0 0 0 0 7z" stroke="#f0d78c" stroke-width="1.7"/>
-            <path d="M19.4 13.5a1.7 1.7 0 0 0 .1-1.5l-1.6-2.8 1.2-2.2-2.2-2.2-2.2 1.2-2.8-1.6a1.7 1.7 0 0 0-1.5.1L6.4 5.3 4.2 7.5l1.2 2.2-1.6 2.8a1.7 1.7 0 0 0 .1 1.5l1.6 2.8-1.2 2.2 2.2 2.2 2.2-1.2 2.8 1.6a1.7 1.7 0 0 0 1.5-.1l2.8-1.6 2.2 1.2 2.2-2.2-1.2-2.2 1.6-2.8z" stroke="#f0d78c" stroke-width="1.4" fill="none"/>
-          </svg>
-          إعدادات الربط
-        </button>
       </nav>
     </header>
 
@@ -337,8 +319,8 @@
         </div>
         <ul class="files" id="file-list"></ul>
         <button type="button" class="primary" id="btn-start">بدء العمل</button>
-        <p class="link-dot" id="link-status"><i></i><span id="link-status-text">لم يُحفظ مفتاح المكتب بعد</span></p>
-        <p class="hint" id="submit-hint">احفظ مفتاح المكتب من «إعدادات الربط» ليحاول التطبيق إرسال الطلب مباشرة. إذا فشل الإرسال أو لم يُحفظ مفتاح، يُنزَّل أو يُشارك ملف الطلب: أرسل الملف للمدير في المحادثة.</p>
+        <p class="link-dot" id="link-status"><i></i><span id="link-status-text">يُرسل الطلب مباشرة إلى صندوق المكتب</span></p>
+        <p class="hint" id="submit-hint">عند بدء العمل يُرسل الطلب مباشرة إلى المكتب. إذا فشل الإرسال يُنزَّل أو يُشارك ملف الطلب: أرسل الملف للمدير في المحادثة.</p>
       </section>
 
       <aside class="panel" id="col-professors">
@@ -377,22 +359,6 @@
     </div>
   </div>
 
-  <div class="modal-back" id="settings-back">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-      <h3 id="settings-title">إعدادات الربط</h3>
-      <p>الصق مفتاح المكتب مرة واحدة هنا. يُحفظ في هذا المتصفح فقط، ولا يُصدَّر مع الذاكرة ولا يُرسل إلى أي خادم غير رابط المكتب.</p>
-      <p>إذا منع المتصفح الإرسال المباشر، سيظهر خيار مشاركة أو تنزيل الملف، وعندها: أرسل الملف للمدير في المحادثة.</p>
-      <label for="office-key">مفتاح المكتب</label>
-      <input id="office-key" type="password" autocomplete="off" spellcheck="false" placeholder="الصق المفتاح ثم اضغط حفظ" />
-      <p class="settings-status warn" id="settings-status">لم يُحفظ مفتاح على هذا الجهاز.</p>
-      <div class="actions">
-        <button type="button" class="gold-btn" id="btn-save-key">حفظ المفتاح</button>
-        <button type="button" class="ghost" id="btn-clear-key">حذف المفتاح</button>
-        <button type="button" class="ghost" id="btn-close-settings">إغلاق</button>
-      </div>
-    </div>
-  </div>
-
   <script src="./state/status.js" id="masar-state" onerror="window.MASAR_STATE=window.MASAR_STATE||null;"></script>
   <script>
   (function () {
@@ -414,8 +380,7 @@
     const STATUS_LABELS = { waiting: "في الانتظار", active: "نشط", review: "مراجعة", done: "منجز", returned: "مُعاد" };
     const MEM_KEY = "masar.memory";
     const JOBS_KEY = "masar.jobs";
-    const OFFICE_KEY_LS = "masar.officeKey";
-    const OFFICE_WEBHOOK_URL = "https://api2.cursor.sh/automations/webhook/12bbfa7d-7cc9-5391-bd12-693f0693eccf";
+    const OFFICE_MAILBOX_URL = "/api/requests";
     const MAX_PAYLOAD_BYTES = 5 * 1024 * 1024;
     const IDB_NAME = "masar-office";
     const IDB_STORE = "handles";
@@ -1215,61 +1180,17 @@
       selectedProfessor = payload.professor;
     }
 
-    function getOfficeKey() {
-      try { return (localStorage.getItem(OFFICE_KEY_LS) || "").trim(); }
-      catch (e) { return ""; }
-    }
-    function setOfficeKey(value) {
-      const key = String(value || "").trim();
-      if (!key) localStorage.removeItem(OFFICE_KEY_LS);
-      else localStorage.setItem(OFFICE_KEY_LS, key);
-    }
-    function updateLinkStatus() {
-      const hasKey = !!getOfficeKey();
-      const row = document.getElementById("link-status");
-      const label = document.getElementById("link-status-text");
-      if (!row || !label) return;
-      row.classList.toggle("ready", hasKey);
-      label.textContent = hasKey
-        ? "مفتاح المكتب محفوظ على هذا الجهاز — سيُحاول الإرسال المباشر عند بدء العمل"
-        : "لم يُحفظ مفتاح المكتب بعد — سيُستخدم ملف الطلب عند الحاجة";
-      const status = document.getElementById("settings-status");
-      if (status) {
-        status.className = "settings-status " + (hasKey ? "ok" : "warn");
-        status.textContent = hasKey
-          ? "المفتاح محفوظ في هذا المتصفح فقط (طوله " + getOfficeKey().length + " حرفاً)."
-          : "لم يُحفظ مفتاح على هذا الجهاز.";
-      }
-    }
-    function openSettings() {
-      const input = document.getElementById("office-key");
-      if (input) input.value = getOfficeKey();
-      updateLinkStatus();
-      document.getElementById("settings-back").classList.add("show");
-      if (input) setTimeout(() => input.focus(), 50);
-    }
-    function closeSettings() {
-      const input = document.getElementById("office-key");
-      if (input && !getOfficeKey()) input.value = "";
-      else if (input) input.value = getOfficeKey();
-      document.getElementById("settings-back").classList.remove("show");
-    }
     function payloadBytes(payload) {
       return new TextEncoder().encode(JSON.stringify(payload)).length;
     }
     async function sendToOffice(payload) {
-      const key = getOfficeKey();
-      if (!key) return { ok: false, reason: "no-key" };
       try {
-        const res = await fetch(OFFICE_WEBHOOK_URL, {
+        const res = await fetch(OFFICE_MAILBOX_URL, {
           method: "POST",
-          mode: "cors",
+          mode: "same-origin",
           credentials: "omit",
           cache: "no-store",
-          headers: {
-            "Authorization": "Bearer " + key,
-            "Content-Type": "application/json"
-          },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
         if (res.ok) return { ok: true, status: res.status };
@@ -1280,36 +1201,15 @@
         } catch (e) {}
         return { ok: false, reason: "http", status: res.status, detail: detail };
       } catch (err) {
-        return { ok: false, reason: "cors" };
+        return { ok: false, reason: "network" };
       }
     }
     function fallbackReasonText(reason, status) {
-      if (reason === "no-key") return "لم يُحفظ مفتاح المكتب في إعدادات الربط، لذلك لم يُرسل الطلب مباشرة.";
-      if (reason === "cors") return "تعذر الإرسال المباشر إلى المكتب لأن المتصفح منع الاتصال (CORS).";
-      if (reason === "http" && status === 401) return "رُفض المفتاح أو انتهت صلاحيته. تحقق منه في إعدادات الربط.";
       if (reason === "http" && (status === 413 || status === 400)) return "رفض الخادم الطلب، غالباً بسبب حجم الملفات.";
       if (reason === "http") return "فشل الإرسال المباشر إلى المكتب (رمز " + status + ").";
+      if (reason === "network") return "تعذر الاتصال بصندوق المكتب.";
       return "فشل الإرسال المباشر إلى المكتب.";
     }
-    document.getElementById("btn-settings").addEventListener("click", openSettings);
-    document.getElementById("btn-close-settings").addEventListener("click", closeSettings);
-    document.getElementById("settings-back").addEventListener("click", (e) => {
-      if (e.target.id === "settings-back") closeSettings();
-    });
-    document.getElementById("btn-save-key").addEventListener("click", () => {
-      const value = document.getElementById("office-key").value;
-      if (!String(value || "").trim()) { toast("الصق مفتاح المكتب أولاً.", "err"); return; }
-      setOfficeKey(value);
-      document.getElementById("office-key").value = getOfficeKey();
-      updateLinkStatus();
-      toast("حُفظ مفتاح المكتب على هذا الجهاز فقط.", "ok");
-    });
-    document.getElementById("btn-clear-key").addEventListener("click", () => {
-      setOfficeKey("");
-      document.getElementById("office-key").value = "";
-      updateLinkStatus();
-      toast("حُذف مفتاح المكتب من هذا المتصفح.", "ok");
-    });
 
     async function startWork() {
       const error = validate();
@@ -1348,24 +1248,19 @@
             return;
           }
         }
-        let sent = false;
-        let failReason = getOfficeKey() ? "" : "no-key";
-        let failStatus = 0;
-        if (getOfficeKey()) {
-          toast("جاري إرسال الطلب إلى المكتب…");
-          const result = await sendToOffice(payload);
-          if (result.ok) sent = true;
-          else { failReason = result.reason || "cors"; failStatus = result.status || 0; }
-        }
-        if (sent) {
+        toast("جاري إرسال الطلب إلى المكتب…");
+        const result = await sendToOffice(payload);
+        if (result.ok) {
           rememberOnSubmit(payload);
           renderAll();
-          const msg = "وصل الطلب إلى المكتب بنجاح. سيبدأ المسار من نورة بعد الاستلام.";
+          const msg = "وصل الطلب للمكتب ✅";
           document.getElementById("submit-hint").textContent = msg;
           showModal("تم إرسال الطلب", msg, "info");
-          toast("تم إرسال الطلب إلى المكتب بنجاح.", "ok");
+          toast(msg, "ok");
           return;
         }
+        const failReason = result.reason || "network";
+        const failStatus = result.status || 0;
         let savedDirect = false, folderName = "";
         try {
           const result = await writeInboxFile(filename, blob, false);
@@ -1480,7 +1375,6 @@
     renderAll();
     updateCounter();
     updateInboxButton();
-    updateLinkStatus();
     if (!window.showDirectoryPicker) {
       const inboxBtn = document.getElementById("btn-link-inbox");
       if (inboxBtn) inboxBtn.classList.add("hidden");
